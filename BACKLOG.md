@@ -22,3 +22,7 @@ as a deprecated compatibility alias.
 ## Polars compatibility
 
 - Review polars-py 2.0 version handling: dependency range, compatibility matrix, Rust binding/FFI compatibility, and version checks in tooling and tests.
+
+## Python compatibility
+
+- Extend the Nox `locked` session to test the same prebuilt Bartons `abi3` wheel with the Polars version pinned in `uv.lock` on Python 3.11 and 3.14. Keep the broader Polars compatibility matrix on Python 3.11.
