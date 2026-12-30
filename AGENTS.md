@@ -11,17 +11,19 @@ and deliberate design choices.
 
 ## Build & test
 
+Run `uv sync` from the root first. Review and allow the project `.envrc` so direnv supplies the virtual environment and native linker settings. Use `direnv exec .` for agent commands. The release workflow uses GitHub Trusted Publishing and needs no local PyPI token.
+
 ```sh
-uv run inv make          # install release extension, regenerate, test, type-check
-uv run inv build         # build sdist -> wheel in dist/, then test the wheel
-uv run inv dump          # list what went into the sdist
-uv run inv publish       # upload the tested artifacts in dist/
-uv run inv test          # native Rust tests, then pytest
-uv run inv bench         # release build, then benchmark (default: vs-native)
-                         # also: --baseline=vs-talib or --baseline=vs-mintalib
-uv run inv stubs         # regenerate kernel and indicator package stubs
-uv run inv raise-ceiling # test newest polars-py and raise the ceiling if it passes
-uv run inv clean         # remove Rust targets and compiled .so files
+direnv exec . inv make          # install release extension, regenerate, test, type-check
+direnv exec . inv build         # build sdist -> wheel in dist/, then test the wheel
+direnv exec . inv dump          # list what went into the sdist
+direnv exec . inv release       # push a release tag for CI Trusted Publishing
+direnv exec . inv test          # native Rust tests, then pytest
+direnv exec . inv bench         # release build, then benchmark (default: vs-native)
+                                # also: --baseline=vs-talib or --baseline=vs-mintalib
+direnv exec . inv stubs         # regenerate kernel and indicator package stubs
+direnv exec . inv raise-ceiling # test newest polars-py and raise the ceiling if it passes
+direnv exec . inv clean         # remove Rust targets and compiled .so files
 
 # Native Rust bench/example targets must link libpython. The default
 # extension-module feature deliberately does not. `.envrc` configures PyO3 and
@@ -55,7 +57,7 @@ or pull request by default.
 
 **GitHub Actions owns releases.** `build.yml` creates and smoke-tests the sdist plus a complete five-platform wheel matrix and verifies all six artifacts. A version tag triggers `release.yml`, which validates the tag against the plain project version and PyPI, calls that reusable build from the tagged commit, then publishes through PyPI trusted publishing.
 
-The default branch carries the next patch development version (`X.Y.Z.dev0`). Run `uv run inv release` from `main`: it runs the full Nox matrix, changes the version to `X.Y.Z`, commits and tags it, and pushes `main` plus the tag. Only after that push succeeds does it commit and push the following patch's `.dev0` version. The tag freezes the exact release source while `main` returns immediately to development.
+The default branch carries the next patch development version (`X.Y.Z.dev0`). Run `direnv exec . inv release` from `main`: it runs the full Nox matrix, changes the version to `X.Y.Z`, commits and tags it, and pushes `main` plus the tag. Only after that push succeeds does it commit and push the following patch's `.dev0` version. The tag freezes the exact release source while `main` returns immediately to development.
 
 Review and commit all intended release changes, including README or changelog updates, before running the task. Do not create release tags or version commits by hand when the task can perform the transition. `build.yml` may also be dispatched independently as a confidence check, but publication happens only from a pushed version tag.
 
@@ -111,7 +113,7 @@ extension, which a checker cannot otherwise see into; and `evcxr/` is excluded i
 runtime-registered `.bt` namespace was retired partly because it could not be
 typed at all.
 
-`uv run inv stubs` runs two generators. `scripts/generate-kernel-stubs.py`
+`direnv exec . inv stubs` runs two generators. `scripts/generate-kernel-stubs.py`
 introspects the built extension for `python/bartons/kernels.pyi`; pyo3 exposes
 parameter names, defaults and docstrings but **no types**, so those come from a
 small `PARAM_TYPES` map and an unmapped name is a hard error. The indicator
